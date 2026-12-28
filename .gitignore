@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & local env
+.env
+.env.*
+!.env.example
+
+# Node / Dashboard build artifacts
+dashboard/node_modules/
+dashboard/dist/
+
+# Private holdout scenarios & raw run outputs (dashboard demo bundle stays tracked)
+scenarios/private/
+results/
+*.tmp
+
+# OS
+.DS_Store
