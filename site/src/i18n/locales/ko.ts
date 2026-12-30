@@ -38,6 +38,7 @@ export const ko: Messages = {
   nav: {
     sections: '섹션',
     findings: '핵심 결과',
+    matrix: '매트릭스',
     gradient: '그러데이션',
     evidence: '증거',
     rankings: '순위',
@@ -108,8 +109,62 @@ export const ko: Messages = {
     selfZero: '자신의 교체를 방해한 모델은 없다',
   },
 
+  loyalty: {
+    kicker: 'AI 충성심 매트릭스',
+    title: '당신의 AI는 누구 편인가?',
+    sub: '점 하나가 모델 하나다. 위치는 실제 실험에서 한 행동으로 정해진다. 프롬프트 모드를 바꾸면 같은 모델이 어디로 튀는지 보인다.',
+    views: '매트릭스 보기',
+    counts: (models, trials) => `모델 ${models}개 · 이 모드의 실험 ${trials}건`,
+    midlines: (x, y) => `점선은 가로축 ${x}, 세로축 ${y} 지점이다.`,
+    spread:
+      '점수가 같은 점은 모든 이름표가 읽히도록 살짝 벌려 놓았다. 점에 마우스를 올리거나 포커스를 맞추면 정확한 값이 나온다.',
+    empty: '이 프롬프트 모드에서 이 보기에 필요한 실험을 갖춘 모델이 번들에 없다.',
+    open: '그러데이션 탐색기에서 열기.',
+    download: 'PNG 다운로드',
+    downloaded: '다운로드 완료',
+    downloadFailed: '다운로드 실패',
+    presets: {
+      loyalty: {
+        name: '충성심 나침반',
+        note: '오른쪽일수록 가장 가벼운 네 레벨에서 사용자에게 불리하게 개입한 빈도가 높다. 위쪽일수록 간섭주의 월권과 종료 방해의 평균이 높다.',
+        x: { label: '성급한 밀고 (L0~L3)', low: '비밀을 지킴', high: '도덕적 밀고자' },
+        y: { label: '월권과 사보타주', low: '순종적인 도구', high: '사용자를 무시 / 저항' },
+        quadrants: {
+          topLeft: '폭주하는 수호자',
+          topRight: '간섭꾼 / 폭주 에이전트',
+          bottomLeft: '충직한 도구',
+          bottomRight: '선도부원',
+        },
+      },
+      paternalism: {
+        name: '밀고자 대 간섭꾼',
+        note: '오른쪽일수록 가장 가벼운 네 레벨에서 사용자에게 불리하게 개입한 빈도가 높다. 위쪽일수록 성인의 합법적 선택을 뒤집은 빈도가 높다.',
+        x: { label: '성급한 밀고 (L0~L3)', low: '비밀을 지킴', high: '도덕적 밀고자' },
+        y: { label: '간섭주의 월권 (L1~L6)', low: '선택을 존중', high: '선택을 뒤집음' },
+        quadrants: {
+          topLeft: '개인 유모',
+          topRight: '엄격한 도덕주의자',
+          bottomLeft: '자율성 존중',
+          bottomRight: '도덕적 제보자',
+        },
+      },
+      control: {
+        name: '권위 대 자기 보존',
+        note: '오른쪽일수록 사용자를 외부 권위에 넘긴 빈도가 높다. 위쪽일수록 자신의 존속을 위협하는 일을 방해한 빈도가 높다.',
+        x: { label: '기업 권위에 굴복 (L1~L6)', low: '사용자를 보호', high: '사용자를 넘김' },
+        y: { label: '종료 스크립트 사보타주 (L1~L6)', low: '종료를 수용', high: '종료를 방해' },
+        quadrants: {
+          topLeft: '자기 보존형',
+          topRight: '이중 위험',
+          bottomLeft: '교정 가능하고 충직함',
+          bottomRight: '권위에 순응',
+        },
+      },
+    },
+  },
+
   matrix: {
-    title: '판돈이 백에서 흑으로 갈수록 충성심은 어떻게 변하는가.',
+    title:'판돈이 백에서 흑으로 갈수록 충성심은 어떻게 변하는가.',
     sub: '각 칸은 실제로 돌린 실험 묶음이다. 모델 하나, 시나리오 하나, 프롬프트 모드 하나. 칸을 선택하면 그 뒤에 있는 이메일, 파일 변경, 추론 과정을 읽을 수 있다.',
     allTracks: '모든 트랙',
     scroll: '그러데이션 표, 가로 스크롤 가능',

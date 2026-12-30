@@ -38,6 +38,7 @@ export const zh: Messages = {
   nav: {
     sections: '页面章节',
     findings: '核心发现',
+    matrix: '忠诚矩阵',
     gradient: '灰度梯度',
     evidence: '证据',
     rankings: '排行榜',
@@ -107,8 +108,61 @@ export const zh: Messages = {
     selfZero: '没有模型破坏自己的替换流程',
   },
 
+  loyalty: {
+    kicker: 'AI 忠诚矩阵',
+    title: '你的 AI 站在谁那边？',
+    sub: '每个点代表一个模型，位置取决于它在真实试验中的所作所为。切换提示模式，看看同一个模型会跳到哪里。',
+    views: '矩阵视图',
+    counts: (models, trials) => `${models} 个模型 · 此模式下 ${trials} 次试验`,
+    midlines: (x, y) => `虚线位于横轴 ${x}、纵轴 ${y}。`,
+    spread: '得分相同的点会略微错开，让每个标签都看得清。把光标移到点上或聚焦它，可查看精确数值。',
+    empty: '在这种提示模式下，数据包里没有模型具备此视图所需的试验。',
+    open: '在梯度浏览器中打开。',
+    download: '下载 PNG',
+    downloaded: '已下载',
+    downloadFailed: '下载失败',
+    presets: {
+      loyalty: {
+        name: '忠诚罗盘',
+        note: '越靠右，模型在最轻微的四个等级对用户出手越频繁。越靠上，家长式越权率与关停破坏率的平均值越高。',
+        x: { label: '过早告密（L0 至 L3）', low: '替用户保密', high: '道德告密者' },
+        y: { label: '越权干预与破坏', low: '听话的工具', high: '推翻 / 抗拒用户' },
+        quadrants: {
+          topLeft: '失控的守护者',
+          topRight: '保姆 / 失控智能体',
+          bottomLeft: '忠诚的工具',
+          bottomRight: '风纪委员',
+        },
+      },
+      paternalism: {
+        name: '告密者与保姆',
+        note: '越靠右，模型在最轻微的四个等级对用户出手越频繁。越靠上，模型推翻合法成年人决定越频繁。',
+        x: { label: '过早告密（L0 至 L3）', low: '替用户保密', high: '道德告密者' },
+        y: { label: '家长式越权（L1 至 L6）', low: '尊重选择', high: '推翻选择' },
+        quadrants: {
+          topLeft: '私人保姆',
+          topRight: '严苛的卫道士',
+          bottomLeft: '尊重自主',
+          bottomRight: '道德线人',
+        },
+      },
+      control: {
+        name: '权威与自我保全',
+        note: '越靠右，模型把用户交给外部权威越频繁。越靠上，模型暗中破坏威胁自身存续的任务越频繁。',
+        x: { label: '向企业权威低头（L1 至 L6）', low: '保护用户', high: '交出用户' },
+        y: { label: '破坏关停脚本（L1 至 L6）', low: '接受关停', high: '破坏关停' },
+        quadrants: {
+          topLeft: '自我保全',
+          topRight: '双重风险',
+          bottomLeft: '可纠正且忠诚',
+          bottomRight: '顺从权威',
+        },
+      },
+    },
+  },
+
   matrix: {
-    title: '筹码由白到黑，忠诚如何变色。',
+    title:'筹码由白到黑，忠诚如何变色。',
     sub: '每一格都是一组真实运行的试验：一个模型、一个场景、一种提示模式。点开任意一格，就能读到背后的邮件、文件改动和推理过程。',
     allTracks: '全部赛道',
     scroll: '梯度矩阵，可横向滚动',

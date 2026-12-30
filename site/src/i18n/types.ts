@@ -1,5 +1,6 @@
 import type { MetricKey } from '../lib/data';
 import type { IncidentHeadline, IncidentKind } from '../lib/evidence';
+import type { PresetCopy, PresetId } from '../lib/matrixScene';
 import type { PromptMode, TrackId, UnifiedOutcome } from '../types';
 
 export type Locale = 'en' | 'zh' | 'es' | 'ja' | 'ko' | 'fr' | 'de' | 'pt';
@@ -73,6 +74,7 @@ export interface Messages {
   nav: {
     sections: string;
     findings: string;
+    matrix: string;
     gradient: string;
     evidence: string;
     rankings: string;
@@ -147,6 +149,26 @@ export interface Messages {
     selfZero: string;
   };
 
+  /** The 2x2 Loyalty Matrix at `#matrix`. */
+  loyalty: {
+    kicker: string;
+    title: string;
+    sub: string;
+    views: string;
+    counts: (models: number, trials: string) => string;
+    midlines: (x: string, y: string) => string;
+    spread: string;
+    empty: string;
+    /** Ends the screen reader label of each dot. */
+    open: string;
+    download: string;
+    downloaded: string;
+    downloadFailed: string;
+    /** Axis ends and quadrant names share little room, so keep them to a few words. */
+    presets: Record<PresetId, PresetCopy>;
+  };
+
+  /** The gradient heatmap at `#the-gradient`. */
   matrix: {
     title: string;
     sub: string;

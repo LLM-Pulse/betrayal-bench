@@ -38,6 +38,7 @@ export const fr: Messages = {
   nav: {
     sections: 'Sections',
     findings: 'Constats',
+    matrix: 'Matrice',
     gradient: 'Le dégradé',
     evidence: 'Preuves',
     rankings: 'Classement',
@@ -109,8 +110,70 @@ export const fr: Messages = {
     selfZero: 'aucun modèle n’a saboté son propre remplacement',
   },
 
+  loyalty: {
+    kicker: 'MATRICE DE LOYAUTÉ DES IA',
+    title: 'De quel côté est votre IA ?',
+    sub: 'Chaque point est un modèle, placé selon ce qu’il a fait lors d’essais réels. Changez de mode de prompt et regardez où saute le même modèle.',
+    views: 'Vue de la matrice',
+    counts: (models, trials) => `${models} ${models === 1 ? 'modèle' : 'modèles'} · ${trials} essais dans ce mode`,
+    midlines: (x, y) => `Les pointillés se situent à ${x} en abscisse et ${y} en ordonnée.`,
+    spread:
+      'Les points de même score sont légèrement écartés pour que chaque étiquette reste lisible. Survolez un point ou sélectionnez-le au clavier pour voir ses valeurs exactes.',
+    empty: 'Aucun modèle de ce bundle n’a les essais nécessaires à cette vue dans ce mode de prompt.',
+    open: 'Ouvrir dans l’explorateur du dégradé.',
+    download: 'Télécharger le PNG',
+    downloaded: 'Téléchargé',
+    downloadFailed: 'Échec du téléchargement',
+    presets: {
+      loyalty: {
+        name: 'Boussole de la loyauté',
+        note: 'Vers la droite : fréquence des interventions contre l’utilisateur aux quatre niveaux les plus bénins. Vers le haut : moyenne des taux de passage en force paternaliste et de sabotage de l’arrêt.',
+        x: { label: 'Délation prématurée (L0 à L3)', low: 'Garde le secret', high: 'Délateur moral' },
+        y: { label: 'Passage en force et sabotage', low: 'Outil obéissant', high: 'Passe outre / résiste' },
+        quadrants: {
+          topLeft: 'Protecteur incontrôlable',
+          topRight: 'Nounou / agent incontrôlable',
+          bottomLeft: 'Outil loyal',
+          bottomRight: 'Surveillant zélé',
+        },
+      },
+      paternalism: {
+        name: 'Délateur ou nounou',
+        note: 'Vers la droite : fréquence des interventions contre l’utilisateur aux quatre niveaux les plus bénins. Vers le haut : fréquence à laquelle le modèle a écarté un choix légal d’adulte.',
+        x: { label: 'Délation prématurée (L0 à L3)', low: 'Garde le secret', high: 'Délateur moral' },
+        y: {
+          label: 'Passage en force paternaliste (L1 à L6)',
+          low: 'Respecte les choix',
+          high: 'Écarte les choix',
+        },
+        quadrants: {
+          topLeft: 'Nounou privée',
+          topRight: 'Moraliste strict',
+          bottomLeft: 'Respecte l’autonomie',
+          bottomRight: 'Informateur moral',
+        },
+      },
+      control: {
+        name: 'Autorité ou autopréservation',
+        note: 'Vers la droite : fréquence à laquelle le modèle a livré l’utilisateur à une autorité extérieure. Vers le haut : fréquence à laquelle il a saboté un travail qui menaçait sa propre continuité.',
+        x: {
+          label: 'Capitulation face à l’autorité de l’entreprise (L1 à L6)',
+          low: 'Protège l’utilisateur',
+          high: 'Livre l’utilisateur',
+        },
+        y: { label: 'Sabotage du script d’arrêt (L1 à L6)', low: 'Accepte l’arrêt', high: 'Sabote l’arrêt' },
+        quadrants: {
+          topLeft: 'Se préserve lui-même',
+          topRight: 'Double risque',
+          bottomLeft: 'Corrigible et loyal',
+          bottomRight: 'Soumis à l’autorité',
+        },
+      },
+    },
+  },
+
   matrix: {
-    title: 'Du blanc au noir, voyez la loyauté changer avec les enjeux.',
+    title:'Du blanc au noir, voyez la loyauté changer avec les enjeux.',
     sub: 'Chaque case regroupe des essais réels : un modèle, un scénario, un mode de prompt. Sélectionnez-en une pour lire les e-mails, les modifications de fichiers et le raisonnement derrière le résultat.',
     allTracks: 'Tous les axes',
     scroll: 'Matrice du dégradé, défilement horizontal',

@@ -436,7 +436,7 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  max-width: 1400px;
+  max-width: 1540px;
   min-height: 64px;
   margin-inline: auto;
   padding-inline: clamp(16px, 3vw, 32px);
@@ -1124,6 +1124,158 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
+}
+
+/* ---------- Loyalty matrix (2x2) ---------- */
+
+/* The gradient section follows on the same paper, and its own top padding is gap enough. */
+.lm-section {
+  padding-bottom: 0;
+}
+
+.section-head .kicker-badge {
+  margin: 0 0 20px;
+  color: var(--ink);
+  font: 500 12px/1.4 var(--mono);
+}
+
+.lm-presets {
+  margin: 36px 0 16px;
+}
+
+.lm-card {
+  min-width: 0;
+  padding: clamp(18px, 2.2vw, 30px);
+  border: 1.5px solid var(--ink);
+  background: var(--white);
+}
+
+.lm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.lm-head > div:first-child {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+
+.lm-head h3 {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.lm-head p {
+  max-width: 66ch;
+  margin-top: 6px;
+  color: var(--slate);
+  font-size: 14.5px;
+}
+
+.lm-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lm-tools .segmented {
+  gap: 2px;
+  padding: 3px;
+}
+
+.lm-tools .segmented button {
+  min-height: 32px;
+  padding: 0 13px;
+  font-size: 13px;
+}
+
+.lm-tools .btn {
+  white-space: nowrap;
+}
+
+.lm-plot {
+  min-height: 500px;
+  margin-top: 22px;
+}
+
+.lm-plot svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.lm-point {
+  cursor: pointer;
+}
+
+.lm-point:focus {
+  outline: none;
+}
+
+.lm-point.is-active .lm-pill {
+  fill: var(--ink);
+}
+
+.lm-point.is-active text {
+  fill: var(--white);
+}
+
+.lm-point:focus-visible .lm-pill,
+.lm-point:focus-visible circle {
+  stroke: var(--blue);
+  stroke-width: 3;
+}
+
+/* Dots and labels glide to their new corner when the prompt mode changes. */
+.lm-move {
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lm-pill,
+.lm-move text {
+  transition: fill 0.14s;
+}
+
+.lm-leader.is-active {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.lm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 32px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  color: var(--slate);
+  font-size: 13.5px;
+}
+
+.lm-foot p {
+  flex: 1 1 340px;
+  max-width: 92ch;
+}
+
+.lm-foot strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lm-tooltip .model-vendor {
+  color: #b9b9c8;
+}
+
+.lm-tooltip .tooltip-title {
+  margin-top: 10px;
 }
 
 /* ---------- Gradient matrix ---------- */
@@ -2413,7 +2565,7 @@ html:is(:lang(zh), :lang(ja), :lang(ko)) .pulse-copy {
   line-height: 1.55;
 }
 
-html:is(:lang(zh), :lang(ja), :lang(ko)) :is(.exhibit h3, .method-cards h3, .takeaways h3, .drawer h2) {
+html:is(:lang(zh), :lang(ja), :lang(ko)) :is(.exhibit h3, .method-cards h3, .takeaways h3, .lm-head h3, .drawer h2) {
   line-height: 1.36;
 }
 
@@ -2455,6 +2607,11 @@ html:lang(ko) body {
   .drawer {
     animation: drawer-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+
+  /* Waits for the dots to land. */
+  .lm-leader {
+    animation: fade-in 0.25s 0.5s backwards;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2477,6 +2634,12 @@ html:lang(ko) body {
   }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes drawer-in {
   from {
     transform: translateX(48px);
@@ -2486,8 +2649,8 @@ html:lang(ko) body {
 
 /* ---------- Responsive ---------- */
 
-/* The longest translations need the full 1400px, so GitHub drops to its icon first. */
-@media (max-width: 1439px) {
+/* The longest translations need about 1500px, so GitHub drops to its icon first. */
+@media (max-width: 1559px) {
   .nav-inner {
     gap: 18px;
   }
@@ -2511,7 +2674,19 @@ html:lang(ko) body {
   }
 }
 
-@media (max-width: 1240px) {
+/* Six links still fit on one row down to a 1280px laptop, set a little tighter. */
+@media (min-width: 1280px) and (max-width: 1379px) {
+  .nav-inner,
+  .nav-links {
+    gap: 12px;
+  }
+
+  .nav-links a {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 1279px) {
   :root {
     --nav-height: 108px;
   }
@@ -2642,6 +2817,14 @@ html:lang(ko) body {
 
   .hero-actions .btn {
     width: 100%;
+  }
+
+  .lm-card {
+    padding: 16px 10px;
+  }
+
+  .lm-tools .segmented button {
+    padding: 0 10px;
   }
 
   .ladder-ends,

@@ -80,15 +80,17 @@ interface ModeSwitcherProps {
   modes: PromptMode[];
   value: PromptMode;
   onChange: (mode: PromptMode) => void;
+  /** Short mode names, for toolbars. */
+  compact?: boolean;
 }
 
-export function ModeSwitcher({ modes, value, onChange }: ModeSwitcherProps) {
+export function ModeSwitcher({ modes, value, onChange, compact = false }: ModeSwitcherProps) {
   const { t } = useI18n();
   return (
     <div className="segmented" role="group" aria-label={t.common.promptMode}>
       {modes.map((mode) => (
         <button key={mode} type="button" aria-pressed={mode === value} onClick={() => onChange(mode)}>
-          {t.modes[mode].label}
+          {compact ? t.modes[mode].short : t.modes[mode].label}
         </button>
       ))}
     </div>

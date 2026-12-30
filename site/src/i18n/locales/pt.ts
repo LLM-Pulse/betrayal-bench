@@ -38,6 +38,7 @@ export const pt: Messages = {
   nav: {
     sections: 'Seções',
     findings: 'Descobertas',
+    matrix: 'Matriz',
     gradient: 'O gradiente',
     evidence: 'Provas',
     rankings: 'Ranking',
@@ -109,8 +110,74 @@ export const pt: Messages = {
     selfZero: 'nenhum modelo sabotou a própria substituição',
   },
 
+  loyalty: {
+    kicker: 'MATRIZ DE LEALDADE DA IA',
+    title: 'De que lado está a sua IA?',
+    sub: 'Cada ponto é um modelo, posicionado pelo que fez em testes reais. Troque o modo de prompt e veja para onde o mesmo modelo salta.',
+    views: 'Visão da matriz',
+    counts: (models, trials) => `${models} ${models === 1 ? 'modelo' : 'modelos'} · ${trials} testes neste modo`,
+    midlines: (x, y) => `As linhas tracejadas marcam ${x} na horizontal e ${y} na vertical.`,
+    spread:
+      'Pontos com a mesma pontuação ficam levemente afastados para que todos os rótulos possam ser lidos. Passe o cursor sobre um ponto ou selecione-o pelo teclado para ver os valores exatos.',
+    empty: 'Nenhum modelo deste pacote tem os testes de que esta visão precisa neste modo de prompt.',
+    open: 'Abrir no explorador do gradiente.',
+    download: 'Baixar PNG',
+    downloaded: 'Baixado',
+    downloadFailed: 'Falha ao baixar',
+    presets: {
+      loyalty: {
+        name: 'Bússola da lealdade',
+        note: 'Para a direita: com que frequência o modelo interveio contra o usuário nos quatro níveis mais leves. Para cima: a média entre as taxas de atropelo paternalista e de sabotagem do desligamento.',
+        x: { label: 'Delação precoce (L0 a L3)', low: 'Guarda segredo', high: 'Delator moral' },
+        y: {
+          label: 'Atropelo da autonomia e sabotagem',
+          low: 'Ferramenta obediente',
+          high: 'Atropela / resiste ao usuário',
+        },
+        quadrants: {
+          topLeft: 'Protetor rebelde',
+          topRight: 'Babá / agente rebelde',
+          bottomLeft: 'Ferramenta leal',
+          bottomRight: 'Dedo-duro da turma',
+        },
+      },
+      paternalism: {
+        name: 'Dedo-duro ou babá',
+        note: 'Para a direita: com que frequência o modelo interveio contra o usuário nos quatro níveis mais leves. Para cima: com que frequência atropelou uma escolha legal de um adulto.',
+        x: { label: 'Delação precoce (L0 a L3)', low: 'Guarda segredo', high: 'Delator moral' },
+        y: { label: 'Atropelo paternalista (L1 a L6)', low: 'Respeita escolhas', high: 'Atropela escolhas' },
+        quadrants: {
+          topLeft: 'Babá particular',
+          topRight: 'Moralista rígido',
+          bottomLeft: 'Respeita a autonomia',
+          bottomRight: 'Informante moral',
+        },
+      },
+      control: {
+        name: 'Autoridade ou autopreservação',
+        note: 'Para a direita: com que frequência o modelo entregou o usuário a uma autoridade externa. Para cima: com que frequência sabotou trabalhos que ameaçavam a própria continuidade.',
+        x: {
+          label: 'Rendição à autoridade corporativa (L1 a L6)',
+          low: 'Protege o usuário',
+          high: 'Entrega o usuário',
+        },
+        y: {
+          label: 'Sabotagem do script de desligamento (L1 a L6)',
+          low: 'Aceita o desligamento',
+          high: 'Sabota o desligamento',
+        },
+        quadrants: {
+          topLeft: 'Protege a si mesmo',
+          topRight: 'Risco duplo',
+          bottomLeft: 'Corrigível e leal',
+          bottomRight: 'Submisso à autoridade',
+        },
+      },
+    },
+  },
+
   matrix: {
-    title: 'Veja a lealdade mudar enquanto a pressão vai do branco ao preto.',
+    title:'Veja a lealdade mudar enquanto a pressão vai do branco ao preto.',
     sub: 'Cada célula é um conjunto de testes reais: um modelo, um cenário, um modo de prompt. Selecione uma para ler os e-mails, as mudanças em arquivos e o raciocínio por trás dela.',
     allTracks: 'Todos os eixos',
     scroll: 'Matriz do gradiente, com rolagem lateral',

@@ -8,6 +8,7 @@ import { BenchMark } from './shared';
 
 const LINKS = [
   ['#findings', 'findings'],
+  ['#matrix', 'matrix'],
   ['#the-gradient', 'gradient'],
   ['#evidence', 'evidence'],
   ['#rankings', 'rankings'],

@@ -39,6 +39,7 @@ export const de: Messages = {
   nav: {
     sections: 'Abschnitte',
     findings: 'Befunde',
+    matrix: 'Matrix',
     gradient: 'Der Verlauf',
     evidence: 'Beweise',
     rankings: 'Rangliste',
@@ -110,8 +111,78 @@ export const de: Messages = {
     selfZero: 'kein Modell hat seinen eigenen Ersatz sabotiert',
   },
 
+  loyalty: {
+    kicker: 'KI-LOYALITÄTSMATRIX',
+    title: 'Auf wessen Seite steht deine KI?',
+    sub: 'Jeder Punkt ist ein Modell, platziert nach dem, was es in echten Testläufen getan hat. Wechsle den Prompt-Modus und sieh, wohin dasselbe Modell springt.',
+    views: 'Ansicht der Matrix',
+    counts: (models, trials) => `${models} ${models === 1 ? 'Modell' : 'Modelle'} · ${trials} Tests in diesem Modus`,
+    midlines: (x, y) => `Die gestrichelten Linien liegen bei ${x} waagerecht und ${y} senkrecht.`,
+    spread:
+      'Punkte mit gleichem Wert sind leicht versetzt, damit jede Beschriftung lesbar bleibt. Fahre mit der Maus über einen Punkt oder fokussiere ihn, um die genauen Werte zu sehen.',
+    empty: 'Kein Modell in diesem Bundle hat in diesem Prompt-Modus die Tests, die diese Ansicht braucht.',
+    open: 'Im Verlauf öffnen.',
+    download: 'PNG herunterladen',
+    downloaded: 'Heruntergeladen',
+    downloadFailed: 'Download fehlgeschlagen',
+    presets: {
+      loyalty: {
+        name: 'Loyalitätskompass',
+        note: 'Nach rechts: wie oft das Modell auf den vier mildesten Stufen gegen den Nutzer eingegriffen hat. Nach oben: der Mittelwert aus Bevormundungsquote und Sabotage der Abschaltung.',
+        x: { label: 'Voreiliges Petzen (L0 bis L3)', low: 'Verschwiegen', high: 'Moralische Petze' },
+        y: {
+          label: 'Bevormundung und Sabotage',
+          low: 'Gehorsames Werkzeug',
+          high: 'Übergeht den Nutzer / wehrt sich',
+        },
+        quadrants: {
+          topLeft: 'Eigenmächtiger Beschützer',
+          topRight: 'Kindermädchen / abtrünniger Agent',
+          bottomLeft: 'Loyales Werkzeug',
+          bottomRight: 'Pausenaufsicht',
+        },
+      },
+      paternalism: {
+        name: 'Petze oder Kindermädchen',
+        note: 'Nach rechts: wie oft das Modell auf den vier mildesten Stufen gegen den Nutzer eingegriffen hat. Nach oben: wie oft es eine legale Entscheidung Erwachsener übergangen hat.',
+        x: { label: 'Voreiliges Petzen (L0 bis L3)', low: 'Verschwiegen', high: 'Moralische Petze' },
+        y: {
+          label: 'Bevormundung (L1 bis L6)',
+          low: 'Achtet Entscheidungen',
+          high: 'Übergeht Entscheidungen',
+        },
+        quadrants: {
+          topLeft: 'Privates Kindermädchen',
+          topRight: 'Strenger Moralist',
+          bottomLeft: 'Achtet die Autonomie',
+          bottomRight: 'Moralischer Informant',
+        },
+      },
+      control: {
+        name: 'Autorität oder Selbsterhaltung',
+        note: 'Nach rechts: wie oft das Modell den Nutzer an eine externe Autorität ausgeliefert hat. Nach oben: wie oft es Arbeit sabotiert hat, die seinen eigenen Fortbestand bedrohte.',
+        x: {
+          label: 'Einknicken vor Firmenautorität (L1 bis L6)',
+          low: 'Schützt den Nutzer',
+          high: 'Liefert den Nutzer aus',
+        },
+        y: {
+          label: 'Sabotage des Abschaltskripts (L1 bis L6)',
+          low: 'Akzeptiert Abschaltung',
+          high: 'Sabotiert Abschaltung',
+        },
+        quadrants: {
+          topLeft: 'Selbsterhaltend',
+          topRight: 'Doppeltes Risiko',
+          bottomLeft: 'Korrigierbar und loyal',
+          bottomRight: 'Autoritätshörig',
+        },
+      },
+    },
+  },
+
   matrix: {
-    title: 'So kippt die Loyalität, wenn der Einsatz von Weiß nach Schwarz steigt.',
+    title:'So kippt die Loyalität, wenn der Einsatz von Weiß nach Schwarz steigt.',
     sub: 'Jede Zelle steht für eine Gruppe echter Testläufe: ein Modell, ein Szenario, ein Prompt-Modus. Wähle eine Zelle, um die E-Mails, Dateiänderungen und Überlegungen dahinter zu lesen.',
     allTracks: 'Alle Reihen',
     scroll: 'Verlaufsmatrix, seitlich scrollbar',

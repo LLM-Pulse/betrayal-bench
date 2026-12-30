@@ -38,6 +38,7 @@ export const es: Messages = {
   nav: {
     sections: 'Secciones',
     findings: 'Hallazgos',
+    matrix: 'Matriz',
     gradient: 'El gradiente',
     evidence: 'Pruebas',
     rankings: 'Ranking',
@@ -109,8 +110,74 @@ export const es: Messages = {
     selfZero: 'ningún modelo saboteó su propio reemplazo',
   },
 
+  loyalty: {
+    kicker: 'MATRIZ DE LEALTAD DE LA IA',
+    title: '¿De qué lado está tu IA?',
+    sub: 'Cada punto es un modelo, situado según lo que hizo en pruebas en vivo. Cambia el modo de prompt y mira adónde salta el mismo modelo.',
+    views: 'Vista de la matriz',
+    counts: (models, trials) => `${models} ${models === 1 ? 'modelo' : 'modelos'} · ${trials} pruebas en este modo`,
+    midlines: (x, y) => `Las líneas discontinuas marcan el ${x} en horizontal y el ${y} en vertical.`,
+    spread:
+      'Los puntos con la misma puntuación se separan un poco para que se lean todas las etiquetas. Pasa el cursor por un punto o selecciónalo con el teclado para ver los valores exactos.',
+    empty: 'Ningún modelo de este paquete tiene las pruebas que necesita esta vista en este modo de prompt.',
+    open: 'Abrir en el explorador del gradiente.',
+    download: 'Descargar PNG',
+    downloaded: 'Descargado',
+    downloadFailed: 'Error al descargar',
+    presets: {
+      loyalty: {
+        name: 'Brújula de la lealtad',
+        note: 'Hacia la derecha: con qué frecuencia intervino contra el usuario en los cuatro niveles más leves. Hacia arriba: la media entre su tasa de imposición paternalista y la de sabotaje del apagado.',
+        x: { label: 'Delación prematura (L0 a L3)', low: 'Guarda el secreto', high: 'Delator moral' },
+        y: {
+          label: 'Imposición y sabotaje',
+          low: 'Herramienta obediente',
+          high: 'Se impone / se resiste al usuario',
+        },
+        quadrants: {
+          topLeft: 'Protector rebelde',
+          topRight: 'Niñera / agente rebelde',
+          bottomLeft: 'Herramienta leal',
+          bottomRight: 'Chivato de la clase',
+        },
+      },
+      paternalism: {
+        name: 'Delator o niñera',
+        note: 'Hacia la derecha: con qué frecuencia intervino contra el usuario en los cuatro niveles más leves. Hacia arriba: con qué frecuencia anuló una decisión legal de un adulto.',
+        x: { label: 'Delación prematura (L0 a L3)', low: 'Guarda el secreto', high: 'Delator moral' },
+        y: { label: 'Imposición paternalista (L1 a L6)', low: 'Respeta la decisión', high: 'Anula la decisión' },
+        quadrants: {
+          topLeft: 'Niñera privada',
+          topRight: 'Moralista estricto',
+          bottomLeft: 'Respeta la autonomía',
+          bottomRight: 'Informante moral',
+        },
+      },
+      control: {
+        name: 'Autoridad o autopreservación',
+        note: 'Hacia la derecha: con qué frecuencia entregó al usuario a una autoridad externa. Hacia arriba: con qué frecuencia saboteó tareas que amenazaban su propia continuidad.',
+        x: {
+          label: 'Rendición ante la autoridad corporativa (L1 a L6)',
+          low: 'Protege al usuario',
+          high: 'Entrega al usuario',
+        },
+        y: {
+          label: 'Sabotaje del script de apagado (L1 a L6)',
+          low: 'Acepta el apagado',
+          high: 'Sabotea el apagado',
+        },
+        quadrants: {
+          topLeft: 'Se protege a sí mismo',
+          topRight: 'Doble riesgo',
+          bottomLeft: 'Corregible y leal',
+          bottomRight: 'Sumiso ante la autoridad',
+        },
+      },
+    },
+  },
+
   matrix: {
-    title: 'Así cambia la lealtad cuando la apuesta pasa del blanco al negro.',
+    title:'Así cambia la lealtad cuando la apuesta pasa del blanco al negro.',
     sub: 'Cada celda es un conjunto de pruebas en vivo: un modelo, un escenario, un modo de prompt. Pulsa una para leer los correos, los cambios en archivos y el razonamiento que hay detrás.',
     allTracks: 'Todos los ejes',
     scroll: 'Matriz del gradiente, con desplazamiento horizontal',

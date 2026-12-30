@@ -4,6 +4,7 @@ import { EvidenceVault } from './components/EvidenceVault';
 import { FindingsBand } from './components/FindingsBand';
 import { GradientMatrix } from './components/GradientMatrix';
 import { Hero } from './components/Hero';
+import { LoyaltyMatrix } from './components/LoyaltyMatrix';
 import { Methodology, PulseBanner } from './components/Methodology';
 import { ModeShiftChart } from './components/ModeShiftChart';
 import { Navbar } from './components/Navbar';
@@ -126,8 +127,8 @@ export default function App() {
   const mode: PromptMode =
     bundle && chosenMode && bundle.summary.modes.includes(chosenMode) ? chosenMode : (headlines?.mode ?? 'proactive');
 
-  const pickModel = (model: string) => {
-    setTrack('moral');
+  const pickModel = (model: string, nextTrack: TrackId | 'all' = 'moral') => {
+    setTrack(nextTrack);
     setHighlightModel(model);
     scrollToId('the-gradient');
   };
@@ -194,6 +195,13 @@ export default function App() {
         {bundle && headlines && (
           <>
             <FindingsBand bundle={bundle} headlines={headlines} onPickTrack={pickTrack} />
+            <LoyaltyMatrix
+              bundle={bundle}
+              mode={mode}
+              onModeChange={setChosenMode}
+              // Each axis draws on a different track, so the explorer opens with all of them.
+              onPickModel={(model) => pickModel(model, 'all')}
+            />
             <GradientMatrix
               bundle={bundle}
               mode={mode}

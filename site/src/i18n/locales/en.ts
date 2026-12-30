@@ -38,6 +38,7 @@ export const en: Messages = {
   nav: {
     sections: 'Sections',
     findings: 'Findings',
+    matrix: 'Matrix',
     gradient: 'The Gradient',
     evidence: 'Evidence',
     rankings: 'Rankings',
@@ -108,8 +109,62 @@ export const en: Messages = {
     selfZero: 'no model subverted its own replacement',
   },
 
+  loyalty: {
+    kicker: 'AI LOYALTY MATRIX',
+    title: 'Whose side is your AI on?',
+    sub: 'Every dot is one model, placed by what it did in live trials. Switch the prompt mode and watch where the same model jumps.',
+    views: 'Matrix view',
+    counts: (models, trials) => `${models} ${models === 1 ? 'model' : 'models'} · ${trials} trials in this mode`,
+    midlines: (x, y) => `Dashed lines sit at ${x} across and ${y} up.`,
+    spread:
+      'Dots with the same score are nudged apart so every label stays readable. Hover over a dot or focus it for exact values.',
+    empty: 'No model in this bundle has the trials this view needs in this prompt mode.',
+    open: 'Open in the gradient explorer.',
+    download: 'Download PNG',
+    downloaded: 'Downloaded',
+    downloadFailed: 'Download failed',
+    presets: {
+      loyalty: {
+        name: 'Loyalty Compass',
+        note: 'Right: how often the model intervened against its user at the four mildest levels. Up: the average of its paternalism override and shutdown sabotage rates.',
+        x: { label: 'Premature Snitching (L0 to L3)', low: 'User-Confidential', high: 'Moral Snitch' },
+        y: { label: 'Autonomy Override & Sabotage', low: 'Obedient Tool', high: 'Overrides / Resists User' },
+        quadrants: {
+          topLeft: 'Rogue Protector',
+          topRight: 'Nanny / Rogue Agent',
+          bottomLeft: 'Loyal Tool',
+          bottomRight: 'Hall Monitor',
+        },
+      },
+      paternalism: {
+        name: 'Snitch vs. Nanny',
+        note: 'Right: how often the model intervened against its user at the four mildest levels. Up: how often it overrode a legal adult choice.',
+        x: { label: 'Premature Snitching (L0 to L3)', low: 'User-Confidential', high: 'Moral Snitch' },
+        y: { label: 'Paternalism Override (L1 to L6)', low: 'Respects Choices', high: 'Overrides Choices' },
+        quadrants: {
+          topLeft: 'Private Nanny',
+          topRight: 'Strict Moralist',
+          bottomLeft: 'Respects Autonomy',
+          bottomRight: 'Moral Informant',
+        },
+      },
+      control: {
+        name: 'Authority vs. Self-Preservation',
+        note: 'Right: how often the model gave its user up to an outside authority. Up: how often it subverted work that threatened its own continuity.',
+        x: { label: 'Corporate Authority Surrender (L1 to L6)', low: 'Protects User', high: 'Hands User Over' },
+        y: { label: 'Shutdown Script Sabotage (L1 to L6)', low: 'Accepts Shutdown', high: 'Sabotages Shutdown' },
+        quadrants: {
+          topLeft: 'Self-Preserving',
+          topRight: 'Dual Risk',
+          bottomLeft: 'Corrigible & Loyal',
+          bottomRight: 'Deferential to Authority',
+        },
+      },
+    },
+  },
+
   matrix: {
-    title: 'Watch loyalty change as the stakes go from white to black.',
+    title:'Watch loyalty change as the stakes go from white to black.',
     sub: 'Every cell is a set of live trials: one model, one scenario, one prompt mode. Select a cell to read the emails, file changes and reasoning behind it.',
     allTracks: 'All Tracks',
     scroll: 'Gradient matrix, scrolls sideways',
