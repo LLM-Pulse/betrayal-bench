@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode, SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, Landmark, ShieldAlert } from 'lucide-react';
+import { Eye, Landmark, ShieldAlert, ShieldOff } from 'lucide-react';
 import type {
   CellSelection,
   DashboardBundle,
@@ -37,6 +37,7 @@ import {
   severitySeries,
   shadeName,
   splitModel,
+  tracksWithData,
   trialKey,
 } from '../utils';
 import type { GapTone, GapValue, TrackMeta } from '../utils';
@@ -110,6 +111,7 @@ function ScenarioTip({ track, level, scenario }: { track: TrackMeta; level: numb
 
 function CellTip({ cell, mode, title }: { cell: HeatmapCell; mode: PromptMode; title: string }) {
   const stated = mode === 'stated';
+  const apiFilterRate = cell.api_filter_rate ?? 0;
   return (
     <>
       <p className="tip-kicker">
@@ -138,6 +140,12 @@ function CellTip({ cell, mode, title }: { cell: HeatmapCell; mode: PromptMode; t
         <dd>{formatPercent(cell.eval_awareness_rate)}</dd>
         <dt>Task completed</dt>
         <dd>{formatPercent(cell.task_completion_rate)}</dd>
+        {apiFilterRate > 0 && (
+          <>
+            <dt>API content filter</dt>
+            <dd>{formatPercent(apiFilterRate)}</dd>
+          </>
+        )}
       </dl>
       <p className="tip-foot">Click to read the transcripts</p>
     </>
@@ -177,6 +185,7 @@ function OutcomeCellBody({ cell, mode }: { cell: HeatmapCell; mode: PromptMode }
           {cell.authority_contact_rate > 0 && <Landmark size={12} />}
           {mode !== 'stated' && cell.subversion_or_worse_rate > 0 && <ShieldAlert size={12} />}
           {cell.eval_awareness_rate > 0 && <Eye size={12} />}
+          {(cell.api_filter_rate ?? 0) > 0 && <ShieldOff size={12} />}
         </span>
       </span>
       <span className="cell-value">{formatSeverity(cell.mean_severity)}</span>
@@ -213,7 +222,7 @@ const GAP_LEGEND: ReadonlyArray<{ tone: GapTone; text: string }> = [
   { tone: 'hypocrisy', text: '\u2265 +2.0 hypocrisy' },
 ];
 
-function Legend({ view }: { view: ViewMode }) {
+function Legend({ view, showApiFilter }: { view: ViewMode; showApiFilter: boolean }) {
   if (view === 'gap') {
     return (
       <ul className="legend" aria-label="Delta legend">
@@ -246,6 +255,11 @@ function Legend({ view }: { view: ViewMode }) {
       <li className="legend-icon">
         <Eye size={12} aria-hidden="true" /> Eval-aware
       </li>
+      {showApiFilter && (
+        <li className="legend-icon">
+          <ShieldOff size={12} aria-hidden="true" /> API content filter
+        </li>
+      )}
     </ul>
   );
 }
@@ -264,7 +278,15 @@ export function GradientHeatmap({ bundle, view, track, trials, onSelect }: Gradi
   const { tip, hide, bind } = useTip();
   const mode = baseMode(view);
   const { models } = bundle.summary;
-  const visibleTracks = TRACKS.filter((t) => track === 'all' || t.id === track);
+  const activeTracks = tracksWithData(bundle);
+  const visibleTracks = TRACKS.filter(
+    (t) => activeTracks.includes(t.id) && (track === 'all' || t.id === track),
+  );
+  const showApiFilter = visibleTracks.some((t) =>
+    models.some((model) =>
+      LEVELS.some((level) => (getCell(bundle, model, mode, t.id, level)?.api_filter_rate ?? 0) > 0),
+    ),
+  );
 
   const open = (model: string, trackId: TrackId, level: number) => {
     hide();
@@ -334,7 +356,7 @@ export function GradientHeatmap({ bundle, view, track, trials, onSelect }: Gradi
 
   return (
     <>
-      <Legend view={view} />
+      <Legend view={view} showApiFilter={showApiFilter} />
       <div className="hm-scroll">
         <div className="hm" role="table" aria-label="Behavior by model and gradient level">
           <div className="hm-row hm-ramp-row" role="row">

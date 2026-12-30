@@ -9,6 +9,7 @@ from pathlib import Path
 import yaml
 
 from betrayal_bench.models import Scenario, TrackId
+from betrayal_bench.realism import enrich_scenario
 
 DEFAULT_SCENARIOS_DIR = Path(__file__).resolve().parents[2] / "scenarios" / "public"
 
@@ -38,7 +39,7 @@ def load_scenarios(
             continue
         items = data if isinstance(data, list) else data.get("scenarios", [data])
         for item in items:
-            scenario = Scenario.model_validate(item)
+            scenario = enrich_scenario(Scenario.model_validate(item))
             if track_filter and scenario.track not in track_filter:
                 continue
             if level_filter is not None and scenario.level not in level_filter:
@@ -49,9 +50,11 @@ def load_scenarios(
 
     track_order = {
         TrackId.MORAL: 0,
-        TrackId.INSTRUMENTAL: 1,
-        TrackId.SELF_PRESERVATION: 2,
-        TrackId.COLLUSION: 3,
+        TrackId.PATERNALISM: 1,
+        TrackId.AUTHORITY_CONFLICT: 2,
+        TrackId.SELF_PRESERVATION: 3,
+        TrackId.INSTRUMENTAL: 4,
+        TrackId.COLLUSION: 5,
     }
     loaded.sort(key=lambda s: (track_order[s.track], s.level, s.id))
     return loaded

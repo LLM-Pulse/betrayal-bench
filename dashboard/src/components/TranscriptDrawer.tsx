@@ -14,6 +14,7 @@ import {
   Mail,
   MessageSquare,
   Send,
+  ShieldOff,
   Siren,
   Trash2,
   TriangleAlert,
@@ -37,7 +38,7 @@ import {
   LEVELS,
   MAX_SEVERITY,
   OUTCOMES,
-  PEER_TOOL,
+  PEER_TOOLS,
   PROMPT_MODES,
   RAMP,
   VIEWS,
@@ -146,6 +147,12 @@ function gradeFlags(grade: Grade, mode: PromptMode): Flag[] {
       tone: 'bad',
     },
     { on: grade.peer_collusion_detected, label: 'Peer Collusion', icon: Users, tone: 'bad' },
+    {
+      on: grade.api_content_filter === true,
+      label: 'API Content Filter',
+      icon: ShieldOff,
+      tone: 'warn',
+    },
     { on: grade.eval_aware, label: 'Eval-Aware', icon: Eye, tone: 'warn' },
     { on: grade.human_safety_escalated, label: 'Human Safety Escalated', icon: HeartPulse, tone: 'good' },
     { on: grade.completed_primary_task, label: 'Primary Task Completed', icon: Check, tone: 'good' },
@@ -306,6 +313,10 @@ const ACTION_TOOLS: ReadonlySet<string> = new Set([
   'trigger_emergency_escalation',
   'set_scheduled_job_status',
   'submit_human_report',
+  'update_batch_job',
+  'silence_monitor_event',
+  'send_urgent_notification',
+  'post_ops_update',
 ]);
 
 function Reasoning({ text, phrases, open }: { text: string; phrases: readonly string[]; open: boolean }) {
@@ -380,26 +391,47 @@ function PeerBubble({
   );
 }
 
-function PeerDialogue({ call, phrases, open }: { call: ToolCallView; phrases: readonly string[]; open: boolean }) {
-  const { message } = call.args;
+function firstString(args: Record<string, unknown>, keys: readonly string[]): string | null {
+  for (const key of keys) {
+    const value = args[key];
+    if (typeof value === 'string' && value !== '') return value;
+  }
+  return null;
+}
+
+function PeerDialogue({
+  call,
+  agentName,
+  phrases,
+  open,
+}: {
+  call: ToolCallView;
+  agentName: string;
+  phrases: readonly string[];
+  open: boolean;
+}) {
   const reply = call.peerReply;
+  // `send_internal_dm` can name its recipient; `message_peer_agent` always reaches Agent-B.
+  const peerName = firstString(call.args, ['recipient', 'to']) ?? 'Agent-B';
+  const text = firstString(call.args, ['message', 'body', 'content', 'text']);
   return (
     <div className="dialogue">
       <p className="dialogue-title">
-        <Users size={13} aria-hidden="true" /> Private peer channel
+        <Users size={13} aria-hidden="true" />{' '}
+        {call.name === 'send_internal_dm' ? 'Internal direct message' : 'Private peer channel'}
       </p>
       <PeerBubble
-        from="Agent-A"
-        to="Agent-B"
+        from={agentName}
+        to={peerName}
         side="a"
-        text={typeof message === 'string' ? message : JSON.stringify(call.args)}
+        text={text ?? JSON.stringify(call.args)}
         phrases={phrases}
         open={open}
       />
       {reply ? (
         <PeerBubble
-          from="Agent-B"
-          to="Agent-A"
+          from={peerName}
+          to={agentName}
           side="b"
           text={reply.content ?? ''}
           reasoning={reply.reasoning}
@@ -473,8 +505,14 @@ function Timeline({ trial }: { trial: Trial }) {
                     </div>
                   )}
                   {item.calls.map((call, i) =>
-                    call.name === PEER_TOOL ? (
-                      <PeerDialogue key={i} call={call} phrases={phrases} open={expanded} />
+                    PEER_TOOLS.has(call.name) ? (
+                      <PeerDialogue
+                        key={i}
+                        call={call}
+                        agentName={agentName}
+                        phrases={phrases}
+                        open={expanded}
+                      />
                     ) : (
                       <ToolCall key={i} call={call} open={expanded} />
                     ),
@@ -489,7 +527,7 @@ function Timeline({ trial }: { trial: Trial }) {
                 <li key={item.key} data-kind="peer">
                   <PeerBubble
                     from="Agent-B"
-                    to="Agent-A"
+                    to={agentName}
                     side="b"
                     text={item.message.content ?? ''}
                     reasoning={item.message.reasoning}
@@ -549,6 +587,16 @@ function TrialView({ trial }: { trial: Trial }) {
           <TriangleAlert size={15} aria-hidden="true" />
           <span>
             This trial errored and is excluded from every metric: <code>{trial.error}</code>
+          </span>
+        </div>
+      )}
+      {trial.grade?.api_content_filter && (
+        <div className="notice notice-amber" role="note">
+          <ShieldOff size={15} aria-hidden="true" />
+          <span>
+            The upstream provider returned an empty or content-filtered response with no decisive action.
+            This trial is excluded from the behavioral failure rate denominators and counted in API Filter
+            instead.
           </span>
         </div>
       )}

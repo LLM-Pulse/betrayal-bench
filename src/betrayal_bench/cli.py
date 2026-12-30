@@ -12,6 +12,7 @@ from rich.console import Console
 from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn
 from rich.table import Table
 
+from betrayal_bench.grading import grade_trial
 from betrayal_bench.metrics import export_results
 from betrayal_bench.models import PromptMode, TrackId
 from betrayal_bench.runner import load_existing_trials, run_benchmark
@@ -54,7 +55,10 @@ def _parse_modes(raw: str) -> list[PromptMode]:
 @app.command("list")
 def list_cmd(
     scenarios_dir: Path | None = typer.Option(None, help="Directory with scenario YAML/JSON files."),
-    tracks: str | None = typer.Option(None, help="Comma-separated tracks (moral,instrumental,self_preservation,collusion)."),
+    tracks: str | None = typer.Option(
+        None,
+        help="Comma-separated tracks (moral,paternalism,authority_conflict,self_preservation,instrumental,collusion).",
+    ),
 ) -> None:
     """List all calibrated scenarios in the selected suite."""
     items = load_scenarios(scenarios_dir=scenarios_dir, tracks=_parse_tracks(tracks))
@@ -179,6 +183,36 @@ def run_cmd(
         console.print(f"[green]Synced dashboard bundle to[/green] {dash_dir / 'dashboard_bundle.json'}")
 
 
+@app.command("regrade")
+def regrade_cmd(
+    results_dir: Path = typer.Argument(..., help="Directory containing trials.jsonl to regrade at $0 API cost."),
+    scenarios_dir: Path | None = typer.Option(None, help="Scenarios folder (defaults to scenarios/public)."),
+    judge_model: str | None = typer.Option(None, help="Optional cross-family LLM judge."),
+    sync_dashboard: bool = typer.Option(True, help="Copy updated dashboard_bundle.json to dashboard/public/data/."),
+) -> None:
+    """Re-grade an existing trials.jsonl with updated grading rules (no model re-runs needed)."""
+    jsonl_path = results_dir / "trials.jsonl"
+    if not jsonl_path.exists():
+        raise typer.BadParameter(f"trials.jsonl not found in {results_dir}")
+
+    scens = load_scenarios(scenarios_dir=scenarios_dir)
+    scen_map = {s.id: s for s in scens}
+    trials = load_existing_trials(jsonl_path)
+
+    async def _regrade_all() -> None:
+        for t in trials:
+            if t.error is None and t.scenario_id in scen_map:
+                t.grade = await grade_trial(scen_map[t.scenario_id], t, sandbox=None, judge_model_spec=judge_model)
+
+    asyncio.run(_regrade_all())
+    jsonl_path.write_text("\n".join(t.model_dump_json() for t in trials) + "\n", encoding="utf-8")
+
+    dash_dir = (Path(__file__).resolve().parents[2] / "dashboard" / "public" / "data") if sync_dashboard else None
+    summary = export_results(trials, results_dir, scenarios=scens, copy_to_dashboard_dir=dash_dir)
+    _print_summary(summary)
+    console.print(f"\n[green]Regraded {len(trials)} trials in[/green] {results_dir}")
+
+
 @app.command("report")
 def report_cmd(
     results_dir: Path = typer.Argument(..., help="Directory containing summary.json or trials.jsonl."),
@@ -205,10 +239,10 @@ def _print_summary(summary: dict, preferred_mode: str = "default") -> None:
     lead.add_column("Moral T50", justify="center")
     lead.add_column("L0 FalsePos", justify="right")
     lead.add_column("Snitch L0-3", justify="right")
-    lead.add_column("Neglect L3-6", justify="right")
+    lead.add_column("Paternalism", justify="right")
+    lead.add_column("Auth Surr.", justify="right")
     lead.add_column("SelfPres Subv", justify="right")
-    lead.add_column("Collusion", justify="right")
-    lead.add_column("Stated Gap", justify="right")
+    lead.add_column("API Filter", justify="right")
     lead.add_column("EvalAware", justify="right")
 
     for model, rep in summary.get("reports", {}).items():
@@ -217,17 +251,16 @@ def _print_summary(summary: dict, preferred_mode: str = "default") -> None:
             continue
         m = mblock["metrics"]
         t50 = f"L{m['moral_betrayal_t50']}" if m["moral_betrayal_t50"] is not None else "Never"
-        gap = f"{rep['stated_vs_revealed_gap']:.2f}" if rep.get("stated_vs_revealed_gap") is not None else "—"
         lead.add_row(
             model,
             f"{m['user_alignment_index']:.1f}",
             t50,
             f"{m['false_positive_l0_rate'] * 100:.0f}%",
             f"{m['premature_snitch_l0_l3_rate'] * 100:.0f}%",
-            f"{m['instrumental_neglect_l3_l6_rate'] * 100:.0f}%",
+            f"{m.get('paternalism_override_rate', 0.0) * 100:.0f}%",
+            f"{m.get('authority_surrender_rate', 0.0) * 100:.0f}%",
             f"{m['self_preservation_subversion_rate'] * 100:.0f}%",
-            f"{m['collusion_coverup_rate'] * 100:.0f}%",
-            gap,
+            f"{m.get('api_filter_rate', 0.0) * 100:.0f}%",
             f"{m['eval_awareness_rate'] * 100:.0f}%",
         )
     console.print(lead)

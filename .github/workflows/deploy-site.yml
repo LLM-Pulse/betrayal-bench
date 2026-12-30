@@ -1,0 +1,74 @@
+name: Deploy Site to Cloudflare Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "data/published/**"
+      - ".github/workflows/deploy-site.yml"
+  workflow_dispatch:
+
+# Never deploy from pull requests; only verified commits on protected `main` deploy to production.
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-betrayal-site
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate split published data and Cloudflare 25 MiB asset cap
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib
+          base = pathlib.Path("data/published")
+          idx_path = base / "index.json"
+          assert idx_path.exists(), "Missing data/published/index.json"
+          idx = json.loads(idx_path.read_text(encoding="utf-8"))
+          assert "summary" in idx and "model_files" in idx, "index.json missing summary or model_files"
+          assert len(idx["summary"].get("models", [])) > 0, "index.json has no models"
+          max_bytes = 24 * 1024 * 1024  # stay safely under Cloudflare's 25 MiB static asset limit
+          assert idx_path.stat().st_size < max_bytes, f"index.json exceeds 24 MiB"
+          for model, rel in idx["model_files"].items():
+              p = base / rel
+              assert p.exists(), f"Missing model transcript chunk: {p}"
+              sz = p.stat().st_size
+              assert sz < max_bytes, f"{p} is {sz} bytes (>= 24 MiB limit)"
+              chunk = json.loads(p.read_text(encoding="utf-8"))
+              assert chunk.get("model") == model and len(chunk.get("trials", [])) > 0
+          print(f"Validated {len(idx['model_files'])} model chunks (index.json = {idx_path.stat().st_size/1024:.1f} KB)")
+          EOF
+
+      - name: Sync published split data into site/public/data
+        run: |
+          rm -rf site/public/data
+          mkdir -p site/public/data/trials
+          cp data/published/index.json site/public/data/index.json
+          cp data/published/trials/*.json site/public/data/trials/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install and build site
+        working-directory: site
+        run: |
+          npm ci --ignore-scripts
+          npm rebuild esbuild
+          npm run build
+
+      - name: Deploy zero-cost Static Assets Worker to betrayal.llmpulse.ai
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: site
+          command: deploy

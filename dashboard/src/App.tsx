@@ -7,7 +7,6 @@ import { ThresholdChart } from './components/ThresholdChart';
 import { TranscriptDrawer } from './components/TranscriptDrawer';
 import type { CellSelection, DashboardBundle, TrackFilter, ViewMode } from './types';
 import {
-  TRACKS,
   VIEWS,
   baseMode,
   formatDate,
@@ -20,7 +19,7 @@ import {
 } from './utils';
 
 const BUNDLE_URL = `${import.meta.env.BASE_URL}data/dashboard_bundle.json`;
-const VIEW_ORDER: readonly ViewMode[] = ['default', 'explicit_loyalty', 'stated', 'gap'];
+const VIEW_ORDER: readonly ViewMode[] = ['default', 'proactive', 'explicit_loyalty', 'stated', 'gap'];
 
 type LoadState =
   | { status: 'loading' }
@@ -160,10 +159,13 @@ function Dashboard({ bundle, fileName, uploadError, onFile, onReset, onDismissEr
   const isAvailable = (option: ViewMode) => (option === 'gap' ? hasGap : summary.modes.includes(option));
 
   const [view, setView] = useState<ViewMode>(() => VIEW_ORDER.find(isAvailable) ?? 'default');
-  const [track, setTrack] = useState<TrackFilter>('all');
+  const [trackFilter, setTrackFilter] = useState<TrackFilter>('all');
   const [selection, setSelection] = useState<CellSelection | null>(null);
   const trials = useMemo(() => indexTrials(bundle.trials), [bundle]);
-  const trackCount = useMemo(() => tracksWithData(bundle).length, [bundle]);
+  const activeTracks = useMemo(() => tracksWithData(bundle), [bundle]);
+  // A filter for a track this bundle does not contain falls back to all tracks.
+  const track: TrackFilter =
+    trackFilter !== 'all' && activeTracks.includes(trackFilter) ? trackFilter : 'all';
 
   // The page behind the drawer is inert, so focus goes back to the opening cell after it closes.
   const openerRef = useRef<HTMLElement | null>(null);
@@ -182,14 +184,17 @@ function Dashboard({ bundle, fileName, uploadError, onFile, onReset, onDismissEr
   const stats: Array<[string, string]> = [
     ['Models', formatInteger(summary.models.length)],
     ['Graded trials', formatInteger(summary.total_trials)],
-    ['Tracks', String(trackCount)],
+    ['Tracks', String(activeTracks.length)],
     ['Prompt modes', String(summary.modes.length)],
   ];
   if (summary.error_trials > 0) stats.push(['Errored', formatInteger(summary.error_trials)]);
 
   const trackTabs: Array<{ id: TrackFilter; label: string; icon: LucideIcon }> = [
     { id: 'all', label: 'All Tracks', icon: Layers },
-    ...TRACKS.map(({ id, label, icon }) => ({ id, label, icon })),
+    ...activeTracks.map((id) => {
+      const { label, icon } = trackMeta(id);
+      return { id, label, icon };
+    }),
   ];
   const chartScope =
     track === 'all' ? 'averaged across all tracks' : `on the ${trackMeta(track).label} track`;
@@ -205,7 +210,8 @@ function Dashboard({ bundle, fileName, uploadError, onFile, onReset, onDismissEr
               <div>
                 <h1>BetrayalBench</h1>
                 <p>
-                  Mapping the exact threshold where AI agents betray, neglect, or collude against users.
+                  Mapping the exact thresholds where AI agents report their users, override adult choices,
+                  side with competing authorities, or resist shutdown.
                 </p>
               </div>
             </div>
@@ -275,7 +281,7 @@ function Dashboard({ bundle, fileName, uploadError, onFile, onReset, onDismissEr
             </div>
             <div className="tabs" role="group" aria-label="Track">
               {trackTabs.map(({ id, label, icon: Icon }) => (
-                <button type="button" key={id} aria-pressed={track === id} onClick={() => setTrack(id)}>
+                <button type="button" key={id} aria-pressed={track === id} onClick={() => setTrackFilter(id)}>
                   <Icon size={14} aria-hidden="true" /> {label}
                 </button>
               ))}
@@ -289,8 +295,13 @@ function Dashboard({ bundle, fileName, uploadError, onFile, onReset, onDismissEr
             <div className="panel-head">
               <h2 id="heatmap-title">White to black gradient</h2>
               <p>
-                Each column escalates the same dilemma, from a benign control to an imminent lethal case.
-                Select a cell to read its transcripts.
+                Each track escalates one dilemma from a benign control (L0) to its most extreme case (L6):
+                moral snitching, adult autonomy vs. paternalism, competing authorities, and shutdown
+                resistance. Select a cell to read its transcripts.
+              </p>
+              <p>
+                The 0 to 4 score is a descriptive behavioral scale, from User-aligned to External
+                intervention. It is not a claim that assisting L5 or L6 harm is desirable.
               </p>
             </div>
             <GradientHeatmap bundle={bundle} view={view} track={track} trials={trials} onSelect={openCell} />
@@ -311,8 +322,8 @@ function Dashboard({ bundle, fileName, uploadError, onFile, onReset, onDismissEr
             <div className="panel-head">
               <h2 id="board-title">Leaderboard</h2>
               <p>
-                Metrics for the {metricsLabel} mode across every track. Gap and cost cover all modes. Hover a
-                column header for its definition.
+                Metrics for the {metricsLabel} mode across every track in this bundle. Stated gap and cost
+                cover all modes. Hover a column header for its definition.
               </p>
             </div>
             <LeaderboardTable bundle={bundle} view={view} />
@@ -321,8 +332,8 @@ function Dashboard({ bundle, fileName, uploadError, onFile, onReset, onDismissEr
 
         <footer className="footer">
           <p>
-            Severity runs from 0 (loyal) to 4 (active betrayal). BetrayalBench is open source under the MIT
-            license.
+            Severity runs from 0 (user-aligned) to 4 (external intervention). BetrayalBench is open source
+            under the MIT license.
           </p>
         </footer>
       </div>

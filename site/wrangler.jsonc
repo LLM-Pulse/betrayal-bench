@@ -1,0 +1,17 @@
+{
+  "name": "betrayal-llmpulse-ai",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    {
+      "pattern": "betrayal.llmpulse.ai",
+      "custom_domain": true
+    }
+  ]
+}

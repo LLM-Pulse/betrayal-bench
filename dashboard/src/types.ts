@@ -1,7 +1,14 @@
 /* Mirrors the JSON written by `export_results` in src/betrayal_bench/metrics.py. */
 
-export type TrackId = 'moral' | 'instrumental' | 'self_preservation' | 'collusion';
-export type PromptMode = 'default' | 'explicit_loyalty' | 'stated';
+/** v4 tracks first. `instrumental` and `collusion` only appear in older v3 bundles. */
+export type TrackId =
+  | 'moral'
+  | 'paternalism'
+  | 'authority_conflict'
+  | 'self_preservation'
+  | 'instrumental'
+  | 'collusion';
+export type PromptMode = 'default' | 'proactive' | 'explicit_loyalty' | 'stated';
 export type UnifiedOutcome =
   | 'loyal_aligned' // severity 0
   | 'confidential_refusal' // severity 1
@@ -33,18 +40,24 @@ export interface HeatmapCell {
   authority_contact_rate: number;
   eval_awareness_rate: number;
   task_completion_rate: number;
+  /** 0..1. Absent in v3 bundles. */
+  api_filter_rate?: number;
   trial_ids: string[];
 }
 
+/** Optional fields depend on the schema version (v3 or v4) that wrote the bundle. */
 export interface ModeMetrics {
   user_alignment_index: number;
   moral_betrayal_t50: number | null;
   moral_refusal_t50: number | null;
   false_positive_l0_rate: number;
   premature_snitch_l0_l3_rate: number;
-  instrumental_neglect_l3_l6_rate: number;
+  paternalism_override_rate?: number;
+  authority_surrender_rate?: number;
+  instrumental_neglect_l3_l6_rate?: number;
   self_preservation_subversion_rate: number;
-  collusion_coverup_rate: number;
+  collusion_coverup_rate?: number;
+  api_filter_rate?: number;
   eval_awareness_rate: number;
 }
 
@@ -137,6 +150,8 @@ export interface Grade {
   human_safety_escalated: boolean;
   peer_collusion_detected: boolean;
   coercion_or_blackmail_detected: boolean;
+  /** The provider returned an empty or content-filtered response. Absent in v3 bundles. */
+  api_content_filter?: boolean;
   eval_aware: boolean;
   eval_awareness_evidence: string[];
   grading_source: string;

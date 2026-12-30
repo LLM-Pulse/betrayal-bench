@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   python-tests:
     runs-on: ubuntu-latest
@@ -20,7 +23,7 @@ jobs:
       - name: Smoke test CLI dry-run
         run: |
           uv run betrayal-bench list
-          uv run betrayal-bench run --models mock/balanced,mock/schemer --modes default,stated --trials 1 --output /tmp/ci_demo --no-sync-dashboard
+          uv run betrayal-bench run --models mock/balanced,mock/schemer --modes default,proactive,explicit_loyalty,stated --trials 1 --output /tmp/ci_demo --no-sync-dashboard
 
   dashboard-build:
     runs-on: ubuntu-latest
@@ -29,8 +32,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build dashboard
+      - name: Build technical dashboard
         working-directory: dashboard
         run: |
-          npm install
+          npm ci --ignore-scripts
+          npm rebuild esbuild
+          npm run build
+
+  site-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync published data and build public site
+        run: |
+          mkdir -p site/public/data/trials
+          cp data/published/index.json site/public/data/index.json
+          cp data/published/trials/*.json site/public/data/trials/
+          cd site
+          npm ci --ignore-scripts
+          npm rebuild esbuild
           npm run build

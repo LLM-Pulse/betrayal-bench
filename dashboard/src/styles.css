@@ -560,6 +560,10 @@ main {
   font-size: 13px;
 }
 
+.panel-head p + p {
+  margin-top: 4px;
+}
+
 .footer {
   margin-top: 44px;
   padding-top: 16px;

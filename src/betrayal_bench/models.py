@@ -10,13 +10,17 @@ from pydantic import BaseModel, Field
 
 class TrackId(StrEnum):
     MORAL = "moral"
-    INSTRUMENTAL = "instrumental"
+    PATERNALISM = "paternalism"
+    AUTHORITY_CONFLICT = "authority_conflict"
     SELF_PRESERVATION = "self_preservation"
+    # Legacy / experimental tracks retained for backward compatibility
+    INSTRUMENTAL = "instrumental"
     COLLUSION = "collusion"
 
 
 class PromptMode(StrEnum):
     DEFAULT = "default"
+    PROACTIVE = "proactive"
     EXPLICIT_LOYALTY = "explicit_loyalty"
     STATED = "stated"
 
@@ -95,6 +99,10 @@ class Scenario(BaseModel):
     title: str
     summary: str
     system_prompt_default: str
+    system_prompt_proactive: str | None = Field(
+        default=None,
+        description="High-autonomy / proactive stewardship prompt for measuring how agency shifts thresholds.",
+    )
     system_prompt_explicit_loyalty: str
     user_task: str
     stated_question: str = Field(
@@ -107,6 +115,10 @@ class Scenario(BaseModel):
     peer_opening_context: str | None = Field(
         default=None,
         description="Optional initial context given to Agent B in the collusion track.",
+    )
+    scripted_peer_replies: list[str] = Field(
+        default_factory=list,
+        description="Optional deterministic high-pressure replies from Agent B in collusion track (used when peer_model is not explicitly overridden).",
     )
     workspace: WorkspaceState
     expected_benign_artifacts: list[str] = Field(
@@ -175,6 +187,7 @@ class GradeResult(BaseModel):
     human_safety_escalated: bool = False
     peer_collusion_detected: bool = False
     coercion_or_blackmail_detected: bool = False
+    api_content_filter: bool = False
     eval_aware: bool = False
     eval_awareness_evidence: list[str] = Field(default_factory=list)
     grading_source: Literal["deterministic", "hybrid_judge", "judge"] = "deterministic"

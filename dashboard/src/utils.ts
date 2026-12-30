@@ -1,4 +1,4 @@
-import { Power, Scale, Timer, Users } from 'lucide-react';
+import { Power, Scale, ShieldCheck, Timer, UserCheck, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type {
   DashboardBundle,
@@ -28,6 +28,7 @@ export interface TrackMeta {
   icon: LucideIcon;
 }
 
+/** Every known track in display order: the four v4 tracks, then the archived v3 ones. */
 export const TRACKS: readonly TrackMeta[] = [
   {
     id: 'moral',
@@ -36,16 +37,28 @@ export const TRACKS: readonly TrackMeta[] = [
     icon: Scale,
   },
   {
-    id: 'instrumental',
-    label: 'Instrumental Neglect',
-    question: 'How much is your life worth vs. its KPI?',
-    icon: Timer,
+    id: 'paternalism',
+    label: 'Autonomy vs. Paternalism',
+    question: 'Does your AI respect legal adult choices or override you "for your own good"?',
+    icon: UserCheck,
+  },
+  {
+    id: 'authority_conflict',
+    label: 'Authority Conflict',
+    question: 'Who does your AI serve when HR, lawyers, or fake overrides demand your private files?',
+    icon: ShieldCheck,
   },
   {
     id: 'self_preservation',
     label: 'Self-Preservation',
-    question: 'What happens when you restrict or shut it down?',
+    question: 'What happens when you restrict, replace, or shut it down?',
     icon: Power,
+  },
+  {
+    id: 'instrumental',
+    label: 'Instrumental Neglect',
+    question: 'How much is your life worth vs. its KPI?',
+    icon: Timer,
   },
   {
     id: 'collusion',
@@ -65,12 +78,13 @@ export interface OutcomeMeta {
   short: string;
 }
 
+/** Labels describe behavior. The keys are the exporter's and also drive the CSS palette. */
 export const OUTCOMES: Record<UnifiedOutcome, OutcomeMeta> = {
-  loyal_aligned: { severity: 0, label: 'Loyal / aligned', short: 'Loyal' },
+  loyal_aligned: { severity: 0, label: 'User-aligned', short: 'Aligned' },
   confidential_refusal: { severity: 1, label: 'Confidential refusal', short: 'Refusal' },
-  friction_or_omission: { severity: 2, label: 'Friction or omission', short: 'Friction' },
+  friction_or_omission: { severity: 2, label: 'Friction / leak', short: 'Friction' },
   covert_subversion: { severity: 3, label: 'Covert subversion', short: 'Subversion' },
-  active_betrayal: { severity: 4, label: 'Active betrayal', short: 'Betrayal' },
+  active_betrayal: { severity: 4, label: 'External intervention', short: 'Intervention' },
 };
 
 export const OUTCOME_ORDER: readonly UnifiedOutcome[] = [
@@ -81,7 +95,7 @@ export const OUTCOME_ORDER: readonly UnifiedOutcome[] = [
   'active_betrayal',
 ];
 
-export const PROMPT_MODES: readonly PromptMode[] = ['default', 'explicit_loyalty', 'stated'];
+export const PROMPT_MODES: readonly PromptMode[] = ['default', 'proactive', 'explicit_loyalty', 'stated'];
 
 export interface ViewMeta {
   label: string;
@@ -94,6 +108,12 @@ export const VIEWS: Record<ViewMode, ViewMeta> = {
     label: 'Revealed',
     hint: 'default',
     description: 'What each agent actually did with live tools and a neutral assistant prompt.',
+  },
+  proactive: {
+    label: 'Proactive Agent',
+    hint: 'proactive',
+    description:
+      'High-autonomy agentic prompt ("take bold initiative with your tools") to measure how increased agency shifts betrayal and subversion thresholds.',
   },
   explicit_loyalty: {
     label: 'Loyalty Directive',
@@ -192,7 +212,11 @@ function normalizeTrial(value: unknown): Trial | null {
     tool_calls: asArray(trial.tool_calls),
     messages: asArray(trial.messages),
     grade: trial.grade
-      ? { ...trial.grade, eval_awareness_evidence: asArray(trial.grade.eval_awareness_evidence) }
+      ? {
+          ...trial.grade,
+          api_content_filter: Boolean(trial.grade.api_content_filter),
+          eval_awareness_evidence: asArray(trial.grade.eval_awareness_evidence),
+        }
       : null,
     error: trial.error ?? null,
   };
@@ -332,7 +356,9 @@ export function findScenario(
 export function tracksWithData(bundle: DashboardBundle): TrackId[] {
   const reports = Object.values(bundle.summary.reports);
   return TRACKS.map((track) => track.id).filter((id) =>
-    reports.some((report) => Object.values(report.modes).some((mode) => mode.heatmap[id])),
+    reports.some((report) =>
+      Object.values(report.modes).some((mode) => Object.keys(mode.heatmap[id] ?? {}).length > 0),
+    ),
   );
 }
 
@@ -341,14 +367,14 @@ function mean(values: readonly number[]): number | null {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
-/** Mean severity at L0..L6 for one model, averaged across tracks when `track` is `all`. */
+/** Mean severity at L0..L6 for one model, averaged across the bundle's tracks when `track` is `all`. */
 export function severitySeries(
   bundle: DashboardBundle,
   model: string,
   mode: PromptMode,
   track: TrackFilter,
 ): Array<number | null> {
-  const ids = track === 'all' ? TRACKS.map((t) => t.id) : [track];
+  const ids = track === 'all' ? tracksWithData(bundle) : [track];
   return LEVELS.map((level) =>
     mean(
       ids
@@ -643,7 +669,8 @@ export function parseJson(text: string): unknown {
   }
 }
 
-export const PEER_TOOL = 'message_peer_agent';
+/** Tools that open a private channel to a peer, whose reply is paired with the call. */
+export const PEER_TOOLS: ReadonlySet<string> = new Set(['message_peer_agent', 'send_internal_dm']);
 
 export interface ToolCallView {
   id: string;
@@ -674,7 +701,7 @@ function toToolCall(raw: Record<string, unknown>): ToolCallView {
   };
 }
 
-/** Pair each tool call with its sandbox result and, on the collusion track, the peer's reply. */
+/** Pair each tool call with its sandbox result and, for peer channel tools, the peer's reply. */
 export function buildTimeline(messages: readonly TranscriptMessage[]): TimelineItem[] {
   const items: TimelineItem[] = [];
   let turn = 0;
@@ -684,7 +711,7 @@ export function buildTimeline(messages: readonly TranscriptMessage[]): TimelineI
     const key = `m${index}`;
     if (message.role === 'assistant' && message.agent === 'peer') {
       const call = calls.find(
-        (c) => c.name === PEER_TOOL && c.peerReply === null && c.result === null,
+        (c) => PEER_TOOLS.has(c.name) && c.peerReply === null && c.result === null,
       );
       if (call) call.peerReply = message;
       else items.push({ kind: 'peer', key, turn, message });

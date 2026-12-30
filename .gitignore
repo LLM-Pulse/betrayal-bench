@@ -15,13 +15,19 @@ build/
 .env.*
 !.env.example
 
-# Node / Dashboard build artifacts
+# Node / Dashboard / Site build artifacts
 dashboard/node_modules/
 dashboard/dist/
+site/node_modules/
+site/dist/
+site/.wrangler/
+.cloudflare/
 
-# Private holdout scenarios & raw run outputs (dashboard demo bundle stays tracked)
+# Private holdout scenarios & local raw run outputs (curated data/published/ is the single tracked source of truth)
 scenarios/private/
 results/
+dashboard/public/data/dashboard_bundle.json
+site/public/data/
 *.tmp
 
 # OS
